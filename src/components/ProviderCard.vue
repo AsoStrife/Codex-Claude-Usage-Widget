@@ -44,8 +44,8 @@ const isStale = computed(() => props.quota.status === 'stale')
         <QuotaBucketRow v-for="bucket in buckets" :key="bucket.id" :bucket="bucket" :now="now" />
       </template>
       <template v-else>
-        <QuotaRow label="5h" :window="quota.fiveHour" :now="now" />
-        <QuotaRow label="Weekly" :window="quota.weekly" :now="now" />
+        <QuotaRow label="5h" :window="quota.fiveHour" :now="now" show-tokens :token-provider="quota.provider === 'codex' ? 'codex' : 'claude'" :updated-at="quota.updatedAt" />
+        <QuotaRow label="Weekly" :window="quota.weekly" :now="now" show-tokens :token-provider="quota.provider === 'codex' ? 'codex' : 'claude'" :updated-at="quota.updatedAt" />
       </template>
     </div>
 

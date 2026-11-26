@@ -244,9 +244,17 @@ Use the pin button in the top-right corner to keep the widget visible above othe
 - **Provider Status:** Clearly labeled if provider is not installed or not authenticated
 - **Waiting States:** Explicit status labels during initial data fetch
 
-### Why No Token Counts
+### Claude and Codex token counts
 
-Codex and Claude subscription quotas are not fixed token buckets. Token consumption varies by model and workload characteristics. Both providers expose only percentage-used and reset timestamp information. Converting these percentages to "tokens remaining" would constitute speculation presented as fact—the widget displays only authoritative data.
+Click the **(?)** beside a Claude or Codex quota percentage to see token consumption for that 5-hour or weekly window. Input is broken down into **Uncached**, **Cache read** (with its share of total input), and **Cache write**. **Input − cache read** shows all input not served from cache, including cache writes. The output section contains **Output total** and the breakdown by model. Counts deduplicate repeated response records across streams and copied sessions.
+
+Token counts are read on demand from local Claude Code history under `~/.claude/projects` (or `CLAUDE_CONFIG_DIR/projects`), using the reported reset time to align the window. The widget keeps only numeric usage metadata in memory and reuses unchanged files. It does not save conversation content. Activity on other devices or in Claude chat is not included; missing history is reported as unavailable.
+
+Codex counts come from per-response `token_usage_record` metadata in `CODEX_HOME/sessions` and `CODEX_HOME/archived_sessions` (default `~/.codex`). Model attribution uses the response's reported model when available, otherwise its recorded turn context. Cumulative summaries and reasoning subcounts are not added a second time. Older histories without per-response records report that detailed usage is unavailable. These counters cover locally recorded activity, not cloud-only sessions.
+
+### Why No Tokens Remaining
+
+Codex and Claude subscription quotas are not fixed token buckets. Token consumption varies by model and workload characteristics. Their quota feeds expose percentages and reset timestamps. Local token consumption can be counted independently, but converting the remaining percentage into "tokens remaining" would be speculative.
 
 ## Privacy & Security
 

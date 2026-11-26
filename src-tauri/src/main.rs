@@ -68,6 +68,8 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_usage_snapshot,
+            commands::get_claude_token_usage,
+            commands::get_codex_token_usage,
             commands::refresh_provider,
             commands::refresh_all,
             commands::get_settings,

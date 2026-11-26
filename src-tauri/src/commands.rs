@@ -14,6 +14,28 @@ pub fn get_usage_snapshot(app: AppHandle) -> UsageSnapshot {
 }
 
 #[tauri::command]
+pub async fn get_claude_token_usage(
+    resets_at: i64,
+    duration_minutes: i64,
+) -> Result<claude::tokens::TokenUsage, String> {
+    tauri::async_runtime::spawn_blocking(move || claude::tokens::read(resets_at, duration_minutes))
+        .await
+        .map_err(|_| "Unable to read local Claude Code history.".to_string())?
+}
+
+#[tauri::command]
+pub async fn get_codex_token_usage(
+    resets_at: i64,
+    duration_minutes: i64,
+) -> Result<crate::types::TokenUsage, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        providers::codex_tokens::read(resets_at, duration_minutes)
+    })
+    .await
+    .map_err(|_| "Unable to read local Codex history.".to_string())?
+}
+
+#[tauri::command]
 pub async fn refresh_provider(app: AppHandle, provider: ProviderId) -> ProviderQuota {
     let preferences = app.state::<AppState>().settings.lock().unwrap().clone();
     let quota = if !preferences.monitoring.enabled(provider) {

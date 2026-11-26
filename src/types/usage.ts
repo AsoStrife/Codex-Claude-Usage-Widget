@@ -17,6 +17,15 @@ export interface QuotaWindow {
   durationMinutes: number | null
 }
 
+export interface TokenUsage {
+  inputTokens: number
+  outputTokens: number
+  uncachedInputTokens: number
+  cacheReadInputTokens: number
+  cacheWriteInputTokens: number
+  models: { model: string; outputTokens: number }[]
+}
+
 export interface QuotaBucket {
   id: string
   label: string

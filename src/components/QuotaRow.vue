@@ -3,11 +3,15 @@ import { computed } from 'vue'
 import type { QuotaWindow } from '../types/usage'
 import { formatCountdown, formatPercentage, formatResetClock, formatResetDateTime, remainingOf } from '../lib/format'
 import ProgressBar from './ProgressBar.vue'
+import TokenUsageTooltip from './TokenUsageTooltip.vue'
 
 const props = defineProps<{
   label: string
   window: QuotaWindow | null
   now: number
+  showTokens?: boolean
+  tokenProvider?: 'claude' | 'codex'
+  updatedAt?: number | null
 }>()
 
 const remaining = computed(() => (props.window ? remainingOf(props.window) : null))
@@ -33,8 +37,16 @@ const resetLabel = computed(() => {
 
     <template v-if="window && remaining !== null">
       <ProgressBar :remaining="remaining" />
-      <span class="text-right text-[12px] font-semibold tabular-nums text-ink">
-        {{ formatPercentage(remaining) }} <span class="font-normal text-ink-faint">left</span>
+      <span class="flex items-center justify-end gap-1.5 text-right text-[12px] font-semibold tabular-nums text-ink">
+        <span>{{ formatPercentage(remaining) }} <span class="font-normal text-ink-faint">left</span></span>
+        <TokenUsageTooltip
+          v-if="showTokens && window.resetsAt != null && window.durationMinutes != null && window.resetsAt > now"
+          :label="label"
+          :provider="tokenProvider"
+          :resets-at="window.resetsAt"
+          :duration-minutes="window.durationMinutes"
+          :updated-at="updatedAt"
+        />
       </span>
       <span v-if="resetLabel" class="col-start-2 col-span-2 text-[11px] text-ink-faint tabular-nums">
         {{ resetLabel }}
